@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkedIn → X</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --border: #2e2e2e;
+      --text: #e8e8e8;
+      --muted: #888;
+      --accent: #1d9bf0;
+      --accent-hover: #1a8cd8;
+      --linkedin: #0a66c2;
+      --linkedin-hover: #0958a8;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+    }
+
+    header .pill {
+      background: var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 28px;
+      gap: 24px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .input-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+    }
+
+    textarea {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.7;
+      padding: 16px;
+      resize: vertical;
+      width: 100%;
+      min-height: 180px;
+      transition: border-color 0.15s;
+      outline: none;
+    }
+
+    textarea:focus { border-color: var(--accent); }
+    textarea::placeholder { color: var(--muted); }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 20px;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--border); }
+
+    .btn-copy {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-copy:hover:not(:disabled) { background: #16a34a; }
+
+    .char-count {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .char-count.over { color: var(--danger); }
+
+    .panels {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .panels { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-header .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .dot-linkedin { background: var(--linkedin); }
+    .dot-x { background: var(--accent); }
+
+    .panel-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+    }
+
+    .panel-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 14px;
+      line-height: 1.75;
+      min-height: 300px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text);
+      position: relative;
+    }
+
+    .panel-box.editable {
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .panel-box.editable:focus { border-color: var(--accent); }
+
+    .panel-box.streaming { border-color: var(--accent); }
+
+    .panel-box .placeholder {
+      color: var(--muted);
+      pointer-events: none;
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background: var(--accent);
+      vertical-align: middle;
+      animation: blink 0.9s step-end infinite;
+      margin-left: 1px;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .status.error { color: var(--danger); }
+    .status.success { color: var(--success); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 14px 28px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>LinkedIn → X</h1>
+  <span class="pill">Beta</span>
+</header>
+
+<main>
+  <!-- Input -->
+  <div class="input-row">
+    <label>LinkedIn Post</label>
+    <textarea id="linkedin-input" placeholder="Paste your LinkedIn post here..."></textarea>
+    <div class="actions">
+      <button class="btn-primary" id="draft-btn" onclick="startDraft()">Draft Tweet</button>
+      <button class="btn-secondary" id="clear-btn" onclick="clearAll()">Clear</button>
+      <span id="status" class="status"></span>
+    </div>
+  </div>
+
+  <!-- Side-by-side panels -->
+  <div class="panels" id="panels" style="display:none">
+    <!-- LinkedIn preview -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="dot dot-linkedin"></div>
+        <span class="panel-label">LinkedIn Post</span>
+      </div>
+      <div class="panel-box" id="linkedin-preview"></div>
+    </div>
+
+    <!-- X draft -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="dot dot-x"></div>
+        <span class="panel-label">X Draft</span>
+        <span class="char-count" id="char-count" style="margin-left:auto"></span>
+      </div>
+      <div
+        class="panel-box editable"
+        id="tweet-draft"
+        contenteditable="false"
+        spellcheck="true"
+      ></div>
+      <div class="actions">
+        <button class="btn-copy" id="copy-btn" onclick="copyTweet()" disabled>Copy to Clipboard</button>
+        <button class="btn-secondary" id="redraft-btn" onclick="startDraft()" disabled>Re-draft</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>Powered by Claude Opus 4.8 &mdash; your voice, not AI's</footer>
+
+<script>
+  let streaming = false;
+
+  const draftBtn = document.getElementById('draft-btn');
+  const redraftBtn = document.getElementById('redraft-btn');
+  const copyBtn = document.getElementById('copy-btn');
+  const panels = document.getElementById('panels');
+  const linkedinPreview = document.getElementById('linkedin-preview');
+  const tweetDraft = document.getElementById('tweet-draft');
+  const charCount = document.getElementById('char-count');
+  const statusEl = document.getElementById('status');
+  const input = document.getElementById('linkedin-input');
+
+  input.addEventListener('input', () => {
+    setStatus('');
+  });
+
+  tweetDraft.addEventListener('input', updateCharCount);
+
+  function setStatus(msg, type = '') {
+    statusEl.textContent = msg;
+    statusEl.className = 'status' + (type ? ' ' + type : '');
+  }
+
+  function updateCharCount() {
+    const text = tweetDraft.innerText || '';
+    const count = text.length;
+    const limit = 25000;
+    charCount.textContent = `${count.toLocaleString()} / ${limit.toLocaleString()} chars`;
+    charCount.className = 'char-count' + (count > limit ? ' over' : '');
+  }
+
+  function clearAll() {
+    input.value = '';
+    linkedinPreview.textContent = '';
+    tweetDraft.textContent = '';
+    tweetDraft.contentEditable = 'false';
+    panels.style.display = 'none';
+    copyBtn.disabled = true;
+    redraftBtn.disabled = true;
+    setStatus('');
+    updateCharCount();
+  }
+
+  async function startDraft() {
+    const post = input.value.trim();
+    if (!post) { setStatus('Paste a LinkedIn post first.', 'error'); return; }
+    if (streaming) return;
+
+    streaming = true;
+    draftBtn.disabled = true;
+    redraftBtn.disabled = true;
+    copyBtn.disabled = true;
+
+    // Show panels
+    linkedinPreview.textContent = post;
+    tweetDraft.contentEditable = 'false';
+    tweetDraft.innerHTML = '<span class="cursor"></span>';
+    panels.style.display = 'grid';
+    setStatus('Drafting...');
+
+    try {
+      const res = await fetch('/api/draft', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ linkedin_post: post }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || 'Server error');
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let fullText = '';
+
+      tweetDraft.innerHTML = '';
+      const cursor = document.createElement('span');
+      cursor.className = 'cursor';
+      tweetDraft.classList.add('streaming');
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
+
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          const payload = line.slice(6);
+          if (payload === '[DONE]') break;
+
+          let parsed;
+          try { parsed = JSON.parse(payload); } catch { continue; }
+
+          if (parsed.error) throw new Error(parsed.error);
+
+          if (parsed.text) {
+            fullText += parsed.text;
+            tweetDraft.textContent = fullText;
+            tweetDraft.appendChild(cursor);
+            tweetDraft.scrollTop = tweetDraft.scrollHeight;
+          }
+        }
+      }
+
+      // Finalize
+      tweetDraft.textContent = fullText;
+      tweetDraft.contentEditable = 'true';
+      tweetDraft.classList.remove('streaming');
+      updateCharCount();
+      setStatus('Done. Edit directly or copy.', 'success');
+      copyBtn.disabled = false;
+      redraftBtn.disabled = false;
+
+    } catch (err) {
+      setStatus('Error: ' + err.message, 'error');
+      tweetDraft.textContent = '';
+      tweetDraft.classList.remove('streaming');
+    } finally {
+      streaming = false;
+      draftBtn.disabled = false;
+    }
+  }
+
+  async function copyTweet() {
+    const text = tweetDraft.innerText || '';
+    try {
+      await navigator.clipboard.writeText(text);
+      const orig = copyBtn.textContent;
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => { copyBtn.textContent = orig; }, 1800);
+    } catch {
+      setStatus('Clipboard access denied. Select all and copy manually.', 'error');
+    }
+  }
+</script>
+</body>
+</html>
